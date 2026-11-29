@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import com.takehub.backend.common.exception.ApiException;
+import com.takehub.backend.email.NotificacaoService;
 import com.takehub.backend.storage.ArquivoStorage;
 
 @Service
@@ -29,11 +30,14 @@ public class VersaoService {
     private final VersaoRepository repository;
     private final ProjetoService projetoService;
     private final ArquivoStorage storage;
+    private final NotificacaoService notificacaoService;
 
-    public VersaoService(VersaoRepository repository, ProjetoService projetoService, ArquivoStorage storage) {
+    public VersaoService(VersaoRepository repository, ProjetoService projetoService, ArquivoStorage storage,
+                         NotificacaoService notificacaoService) {
         this.repository = repository;
         this.projetoService = projetoService;
         this.storage = storage;
+        this.notificacaoService = notificacaoService;
     }
 
     public List<VersaoResponse> listar(UUID projetoId, User usuario) {
@@ -75,6 +79,7 @@ public class VersaoService {
         try {
             repository.save(versao);
             projetoService.recalcularProgresso(projeto);
+            notificacaoService.novaVersao(versao);
         } catch (RuntimeException e) {
             storage.remover(salvo.publicId());
             throw e;
@@ -112,6 +117,7 @@ public class VersaoService {
         }
         Versao avaliada = repository.save(versao);
         projetoService.recalcularProgresso(projeto);
+        notificacaoService.versaoAvaliada(avaliada);
         return VersaoResponse.from(avaliada);
     }
 

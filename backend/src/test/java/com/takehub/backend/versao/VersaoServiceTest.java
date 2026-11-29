@@ -14,6 +14,7 @@ import com.takehub.backend.versao.dto.AvaliacaoVersaoRequest;
 import com.takehub.backend.storage.ArquivoStorage;
 import com.takehub.backend.versao.dto.VersaoResponse;
 import com.takehub.backend.common.exception.ApiException;
+import com.takehub.backend.email.NotificacaoService;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,6 +38,9 @@ class VersaoServiceTest {
     @Mock
     private ArquivoStorage storage;
 
+    @Mock
+    private NotificacaoService notificacaoService;
+
     private User editor;
     private User cliente;
     private Projeto projeto;
@@ -53,7 +57,7 @@ class VersaoServiceTest {
         projeto.setCliente(cliente);
         projeto.setStatus(ProjetoStatus.EM_ANDAMENTO);
         projeto.setProgresso(0);
-        service = new VersaoService(repository, projetoService, storage);
+        service = new VersaoService(repository, projetoService, storage, notificacaoService);
     }
 
     @Test
@@ -81,6 +85,7 @@ class VersaoServiceTest {
         verify(repository).save(captor.capture());
         assertEquals("https://res.cloudinary.com/x/video.mp4", captor.getValue().getArquivoUrl());
         assertEquals("takehub/id", captor.getValue().getPublicId());
+        verify(notificacaoService).novaVersao(captor.getValue());
     }
 
     @Test
@@ -95,6 +100,7 @@ class VersaoServiceTest {
         assertEquals(VersaoStatus.APROVADA, response.status());
         assertEquals(ProjetoStatus.APROVADO, projeto.getStatus());
         assertEquals("Tudo certo", versao.getComentarioCliente());
+        verify(notificacaoService).versaoAvaliada(versao);
     }
 
     @Test
@@ -112,6 +118,7 @@ class VersaoServiceTest {
         assertEquals("Cliente", projeto.getFeedbackAutor());
         assertEquals("v1", projeto.getFeedbackVersao());
         assertEquals(LocalDate.now(), projeto.getFeedbackData());
+        verify(notificacaoService).versaoAvaliada(versao);
     }
 
     @Test

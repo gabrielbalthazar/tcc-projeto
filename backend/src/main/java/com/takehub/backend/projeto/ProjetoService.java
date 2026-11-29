@@ -18,8 +18,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
+import com.takehub.backend.common.transacao.Transacoes;
 
 @Service
 public class ProjetoService {
@@ -105,20 +104,7 @@ public class ProjetoService {
         tarefaRepository.deleteByProjeto(projeto);
         projetoRepository.delete(projeto);
         // So apaga no Cloudinary depois que a exclusao no banco for confirmada.
-        aposCommit(() -> videos.forEach(storage::remover));
-    }
-
-    private static void aposCommit(Runnable acao) {
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            acao.run();
-            return;
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                acao.run();
-            }
-        });
+        Transacoes.aposCommit(() -> videos.forEach(storage::remover));
     }
 
     public ProjetoResponse enviarAoCliente(UUID id, User editor) {

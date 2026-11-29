@@ -10,6 +10,7 @@ import com.takehub.backend.auth.UserRepository;
 import com.takehub.backend.auth.UserRole;
 import com.takehub.backend.cliente.dto.ClienteRequest;
 import com.takehub.backend.common.exception.ApiException;
+import com.takehub.backend.email.NotificacaoService;
 import com.takehub.backend.projeto.ProjetoRepository;
 import com.takehub.backend.projeto.ProjetoStatus;
 import java.util.List;
@@ -33,13 +34,16 @@ class ClienteServiceTest {
     @Mock
     private ProjetoRepository projetoRepository;
 
+    @Mock
+    private NotificacaoService notificacaoService;
+
     private ClienteService service;
     private User editor;
     private ClienteRequest request;
 
     @BeforeEach
     void setUp() {
-        service = new ClienteService(clienteRepository, userRepository, projetoRepository);
+        service = new ClienteService(clienteRepository, userRepository, projetoRepository, notificacaoService);
         editor = user("editor@example.com", UserRole.EDITOR, false);
         request = new ClienteRequest("Cliente Teste", "Empresa", "cliente@example.com", "", "");
     }
@@ -73,6 +77,7 @@ class ClienteServiceTest {
 
         assertEquals(existing.getId().toString(), response.id());
         verify(clienteRepository, never()).save(any());
+        verifyNoInteractions(notificacaoService);
     }
 
     @Test
@@ -93,6 +98,44 @@ class ClienteServiceTest {
         assertEquals(request.email(), response.email());
         assertEquals("Cliente Teste", response.nome());
         verify(clienteRepository).save(any(Cliente.class));
+        verify(notificacaoService).conviteCliente(client, editor);
+    }
+
+    @Test
+    void sendsInviteWhenCreatingNewClientAccount() {
+        when(userRepository.findByEmailIgnoreCase(request.email())).thenReturn(Optional.empty());
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User saved = invocation.getArgument(0);
+            saved.setId(UUID.randomUUID());
+            return saved;
+        });
+        when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
+            Cliente saved = invocation.getArgument(0);
+            saved.setId(UUID.randomUUID());
+            return saved;
+        });
+
+        service.criar(request, editor);
+
+        verify(notificacaoService).conviteCliente(argThat(u -> u.getEmail().equals(request.email())), eq(editor));
+        verify(notificacaoService, never()).clienteAdicionado(any(), any());
+    }
+
+    @Test
+    void notifiesActiveClientAddedToPortfolio() {
+        User client = user(request.email(), UserRole.CLIENTE, false);
+        when(userRepository.findByEmailIgnoreCase(request.email())).thenReturn(Optional.of(client));
+        when(clienteRepository.existsByEditorAndUsuario(editor, client)).thenReturn(false);
+        when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
+            Cliente saved = invocation.getArgument(0);
+            saved.setId(UUID.randomUUID());
+            return saved;
+        });
+
+        service.criar(request, editor);
+
+        verify(notificacaoService).clienteAdicionado(client, editor);
+        verify(notificacaoService, never()).conviteCliente(any(), any());
     }
 
     private static User user(String email, UserRole role, boolean pending) {

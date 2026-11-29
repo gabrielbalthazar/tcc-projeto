@@ -6,6 +6,7 @@ import com.takehub.backend.auth.UserRole;
 import com.takehub.backend.cliente.dto.ClienteRequest;
 import com.takehub.backend.cliente.dto.ClienteResponse;
 import com.takehub.backend.common.exception.ApiException;
+import com.takehub.backend.email.NotificacaoService;
 import com.takehub.backend.projeto.ProjetoRepository;
 import com.takehub.backend.projeto.ProjetoStatus;
 import java.util.List;
@@ -26,14 +27,17 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final UserRepository userRepository;
     private final ProjetoRepository projetoRepository;
+    private final NotificacaoService notificacaoService;
 
     public ClienteService(
             ClienteRepository clienteRepository,
             UserRepository userRepository,
-            ProjetoRepository projetoRepository) {
+            ProjetoRepository projetoRepository,
+            NotificacaoService notificacaoService) {
         this.clienteRepository = clienteRepository;
         this.userRepository = userRepository;
         this.projetoRepository = projetoRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     /** Cada editor ve apenas os clientes da propria carteira. */
@@ -75,6 +79,12 @@ public class ClienteService {
         preencher(cliente, request);
         clienteRepository.save(cliente);
 
+        if (usuario.isCadastroPendente()) {
+            notificacaoService.conviteCliente(usuario, editor);
+        } else {
+            notificacaoService.clienteAdicionado(usuario, editor);
+        }
+
         long ativos = projetoRepository.countByClienteAndEditorAndStatusNotIn(usuario, editor, STATUS_ENCERRADOS);
         return toResponse(cliente, ativos);
     }
@@ -97,6 +107,7 @@ public class ClienteService {
             }
             usuario.setEmail(email);
             userRepository.save(usuario);
+            notificacaoService.conviteCliente(usuario, editor);
         }
 
         preencher(cliente, request);

@@ -1,6 +1,8 @@
 package com.takehub.backend.auth;
 
 import com.takehub.backend.auth.dto.AuthResponse;
+import com.takehub.backend.auth.dto.DefinirSenhaRequest;
+import com.takehub.backend.auth.dto.EsqueciSenhaRequest;
 import com.takehub.backend.auth.dto.LoginRequest;
 import com.takehub.backend.auth.dto.RegisterRequest;
 import com.takehub.backend.auth.dto.UpdateUserRequest;
@@ -33,6 +35,22 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/esqueci-senha")
+    public ResponseEntity<Void> esqueciSenha(@Valid @RequestBody EsqueciSenhaRequest request) {
+        authService.esqueciSenha(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/redefinir-senha")
+    public ResponseEntity<AuthResponse> redefinirSenha(@Valid @RequestBody DefinirSenhaRequest request) {
+        return ResponseEntity.ok(authService.redefinirSenha(request));
+    }
+
+    @PostMapping("/ativar-conta")
+    public ResponseEntity<AuthResponse> ativarConta(@Valid @RequestBody DefinirSenhaRequest request) {
+        return ResponseEntity.ok(authService.ativarConta(request));
     }
 
     @GetMapping("/me")
