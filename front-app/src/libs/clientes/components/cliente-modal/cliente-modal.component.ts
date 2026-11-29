@@ -54,11 +54,11 @@ export class ClienteModalComponent {
 
   get emailHint(): string {
     if (!this.editando) {
-      return 'Se o cliente já tiver conta no TakeHub, ele será adicionado à sua lista.';
+      return 'Enviaremos um e-mail avisando o cliente, com um link para criar a conta caso ainda não tenha.';
     }
     return this.form.get('email')!.disabled
       ? 'Este e-mail é o acesso do cliente e não pode mais ser alterado aqui.'
-      : '';
+      : 'Ao trocar o e-mail, um novo convite é enviado para o endereço informado.';
   }
 
   close(): void {

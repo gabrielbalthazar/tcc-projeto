@@ -8,6 +8,7 @@ import {
   LoginPayload,
   RegisterPayload,
   AuthResponse,
+  DefinirSenhaPayload,
   User,
   UserRole,
   UpdateUserPayload,
@@ -35,6 +36,22 @@ export class AuthService {
 
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API}/register`, payload).pipe(
+      tap(res => this.saveToken(res.token))
+    );
+  }
+
+  esqueciSenha(email: string): Observable<void> {
+    return this.http.post<void>(`${this.API}/esqueci-senha`, { email });
+  }
+
+  redefinirSenha(payload: DefinirSenhaPayload): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.API}/redefinir-senha`, payload).pipe(
+      tap(res => this.saveToken(res.token))
+    );
+  }
+
+  ativarConta(payload: DefinirSenhaPayload): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.API}/ativar-conta`, payload).pipe(
       tap(res => this.saveToken(res.token))
     );
   }

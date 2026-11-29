@@ -1,0 +1,54 @@
+<div class="auth-card">
+  <div class="form-card" *ngIf="token; else linkInvalido">
+    <h2>{{ textos.titulo }}</h2>
+    <p class="subtitle">{{ textos.subtitulo }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="salvar()">
+      <app-input-field
+        formControlName="senha"
+        label="Nova senha"
+        type="password"
+        prefixIcon="lock_outline"
+        [minLength]="6"
+        [maxLength]="12"
+        hint="A senha deve ter entre 6 e 12 caracteres."
+        errorMin="A senha deve ter no mínimo 6 caracteres."
+        errorMax="A senha deve ter no máximo 12 caracteres.">
+      </app-input-field>
+
+      <app-input-field
+        formControlName="confirmacao"
+        label="Confirme a senha"
+        type="password"
+        prefixIcon="lock_outline"
+        errorRequired="Confirme a senha."
+        [error]="erroConfirmacao">
+      </app-input-field>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+        <a class="forgot" routerLink="/auth/esqueci-senha">Pedir um novo link</a>
+      </p>
+
+      <button mat-flat-button type="submit" [disabled]="loading" class="submit-btn">
+        <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+        <span *ngIf="!loading">{{ textos.botao }}</span>
+      </button>
+    </form>
+
+    <a class="voltar" routerLink="/auth">← Voltar para o login</a>
+  </div>
+
+  <ng-template #linkInvalido>
+    <div class="form-card">
+      <h2>Link inválido</h2>
+      <p class="subtitle">
+        Este link está incompleto ou já expirou. Peça um novo informando o e-mail da sua conta.
+      </p>
+      <button mat-flat-button type="button" class="submit-btn" routerLink="/auth/esqueci-senha">
+        Pedir um novo link
+      </button>
+      <a class="voltar" routerLink="/auth">← Voltar para o login</a>
+    </div>
+  </ng-template>
+</div>

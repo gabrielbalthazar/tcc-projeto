@@ -23,6 +23,11 @@ export interface RegisterPayload {
   tipo: UserRole;
 }
 
+export interface DefinirSenhaPayload {
+  token: string;
+  senha: string;
+}
+
 export interface UpdateUserPayload {
   nome: string;
   email: string;

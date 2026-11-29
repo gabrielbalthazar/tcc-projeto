@@ -1,0 +1,44 @@
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.subtitle strong {
+  color: var(--color-text-dark);
+}
+
+.voltar,
+.link-btn {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.error-message .forgot {
+  margin-left: 4px;
+}
+
+.icone-sucesso {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+}

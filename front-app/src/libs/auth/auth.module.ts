@@ -14,6 +14,8 @@ import { BrandPanelComponent } from './brand-panel/brand-panel.component';
 import { AuthTabsComponent } from './auth-tabs/auth-tabs.component';
 import { LoginFormComponent } from './login-form/login-form.component';
 import { RegisterFormComponent } from './register-form/register-form.component';
+import { EsqueciSenhaComponent } from './esqueci-senha/esqueci-senha.component';
+import { DefinirSenhaComponent } from './definir-senha/definir-senha.component';
 import { SharedModule } from '../shared/shared.module';
 
 
@@ -24,6 +26,8 @@ import { SharedModule } from '../shared/shared.module';
     AuthTabsComponent,
     LoginFormComponent,
     RegisterFormComponent,
+    EsqueciSenhaComponent,
+    DefinirSenhaComponent,
   ],
   imports: [
     CommonModule,
