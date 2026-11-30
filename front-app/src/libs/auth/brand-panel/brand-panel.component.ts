@@ -7,9 +7,9 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class BrandPanelComponent {
-  metricas = [
-    { value: '500+', label: 'Projetos entregues' },
-    { value: '98%', label: 'Aprovação' },
-    { value: '2x',  label: 'Mais rápido' },
+  recursos = [
+    { icon: 'rate_review', titulo: 'Revisões organizadas', descricao: 'Feedbacks do cliente em cada versão' },
+    { icon: 'cloud_done', titulo: 'Entregas centralizadas', descricao: 'Arquivos e prazos em um só lugar' },
+    { icon: 'groups', titulo: 'Portal do cliente', descricao: 'Cliente acompanha o andamento do projeto' },
   ];
 }
