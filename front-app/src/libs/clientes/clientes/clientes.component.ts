@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { Cliente } from '../../core/models/cliente.model';
 import { ClientesService } from '../services/clientes.service';
@@ -15,6 +16,8 @@ export class ClientesComponent implements OnInit {
   clientes: Cliente[] = [];
   clientesFiltrados: Cliente[] = [];
   busca = '';
+  reenvio: Record<string, 'enviando' | 'enviado'> = {};
+  erroReenvio: Record<string, string> = {};
 
   constructor(
     private clientesService: ClientesService,
@@ -64,6 +67,21 @@ export class ClientesComponent implements OnInit {
       .map(parte => parte[0])
       .join('')
       .toUpperCase();
+  }
+
+  reenviarConvite(cliente: Cliente): void {
+    this.reenvio[cliente.id] = 'enviando';
+    delete this.erroReenvio[cliente.id];
+    this.clientesService.reenviarConvite(cliente.id).subscribe({
+      next: () => {
+        this.reenvio[cliente.id] = 'enviado';
+        setTimeout(() => delete this.reenvio[cliente.id], 60000);
+      },
+      error: (err: HttpErrorResponse) => {
+        delete this.reenvio[cliente.id];
+        this.erroReenvio[cliente.id] = err.error?.message ?? 'Não foi possível reenviar o convite.';
+      }
+    });
   }
 
   novoCliente(): void {

@@ -40,6 +40,12 @@ public class ClienteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(clienteService.criar(request, editor));
     }
 
+    @PostMapping("/{id}/reenviar-convite")
+    public ResponseEntity<Void> reenviarConvite(@PathVariable UUID id, @AuthenticationPrincipal User editor) {
+        clienteService.reenviarConvite(id, editor);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<ClienteResponse> atualizar(
             @PathVariable UUID id,

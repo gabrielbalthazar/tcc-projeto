@@ -49,13 +49,24 @@
         <span class="email">{{ cliente.email }}</span>
       </div>
 
-      <span
-        class="badge-pendente"
-        *ngIf="cliente.cadastroPendente"
-        matTooltip="O cliente ainda não criou a senha de acesso."
-      >
-        Convite pendente
-      </span>
+      <div class="convite" *ngIf="cliente.cadastroPendente">
+        <span class="badge-pendente" matTooltip="O cliente ainda não criou a senha de acesso.">
+          Convite pendente
+        </span>
+        <button
+          class="reenviar-btn"
+          type="button"
+          [disabled]="reenvio[cliente.id] === 'enviando' || reenvio[cliente.id] === 'enviado'"
+          (click)="reenviarConvite(cliente)"
+        >
+          <ng-container [ngSwitch]="reenvio[cliente.id]">
+            <ng-container *ngSwitchCase="'enviando'">Enviando...</ng-container>
+            <ng-container *ngSwitchCase="'enviado'"><mat-icon>check</mat-icon> Convite reenviado</ng-container>
+            <ng-container *ngSwitchDefault><mat-icon>send</mat-icon> Reenviar convite</ng-container>
+          </ng-container>
+        </button>
+      </div>
+      <p class="erro-convite" *ngIf="erroReenvio[cliente.id]">{{ erroReenvio[cliente.id] }}</p>
 
       <div class="card-footer">
         <mat-icon>folder_open</mat-icon>

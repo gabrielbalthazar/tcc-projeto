@@ -1,5 +1,7 @@
 package com.takehub.backend.cliente;
 
+import com.takehub.backend.auth.TokenAcessoService;
+import com.takehub.backend.auth.TokenTipo;
 import com.takehub.backend.auth.User;
 import com.takehub.backend.auth.UserRepository;
 import com.takehub.backend.auth.UserRole;
@@ -9,6 +11,7 @@ import com.takehub.backend.common.exception.ApiException;
 import com.takehub.backend.email.NotificacaoService;
 import com.takehub.backend.projeto.ProjetoRepository;
 import com.takehub.backend.projeto.ProjetoStatus;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,17 +30,22 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final UserRepository userRepository;
     private final ProjetoRepository projetoRepository;
+    private static final Duration INTERVALO_REENVIO_CONVITE = Duration.ofMinutes(1);
+
     private final NotificacaoService notificacaoService;
+    private final TokenAcessoService tokenService;
 
     public ClienteService(
             ClienteRepository clienteRepository,
             UserRepository userRepository,
             ProjetoRepository projetoRepository,
-            NotificacaoService notificacaoService) {
+            NotificacaoService notificacaoService,
+            TokenAcessoService tokenService) {
         this.clienteRepository = clienteRepository;
         this.userRepository = userRepository;
         this.projetoRepository = projetoRepository;
         this.notificacaoService = notificacaoService;
+        this.tokenService = tokenService;
     }
 
     /** Cada editor ve apenas os clientes da propria carteira. */
@@ -115,6 +123,21 @@ public class ClienteService {
 
         long ativos = projetoRepository.countByClienteAndEditorAndStatusNotIn(usuario, editor, STATUS_ENCERRADOS);
         return toResponse(cliente, ativos);
+    }
+
+    @Transactional
+    public void reenviarConvite(UUID id, User editor) {
+        Cliente cliente = clienteRepository.findByIdAndEditor(id, editor)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Cliente nao encontrado"));
+        User usuario = cliente.getUsuario();
+        if (!usuario.isCadastroPendente()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Este cliente já ativou a conta.");
+        }
+        if (tokenService.emitidoRecentemente(usuario, TokenTipo.CONVITE, INTERVALO_REENVIO_CONVITE)) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Um convite acabou de ser enviado. Aguarde um minuto para reenviar.");
+        }
+        notificacaoService.conviteCliente(usuario, editor);
     }
 
     /**

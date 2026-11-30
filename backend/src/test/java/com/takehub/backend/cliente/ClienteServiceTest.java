@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.takehub.backend.auth.TokenAcessoService;
+import com.takehub.backend.auth.TokenTipo;
 import com.takehub.backend.auth.User;
 import com.takehub.backend.auth.UserRepository;
 import com.takehub.backend.auth.UserRole;
@@ -37,13 +39,16 @@ class ClienteServiceTest {
     @Mock
     private NotificacaoService notificacaoService;
 
+    @Mock
+    private TokenAcessoService tokenService;
+
     private ClienteService service;
     private User editor;
     private ClienteRequest request;
 
     @BeforeEach
     void setUp() {
-        service = new ClienteService(clienteRepository, userRepository, projetoRepository, notificacaoService);
+        service = new ClienteService(clienteRepository, userRepository, projetoRepository, notificacaoService, tokenService);
         editor = user("editor@example.com", UserRole.EDITOR, false);
         request = new ClienteRequest("Cliente Teste", "Empresa", "cliente@example.com", "", "");
     }
@@ -136,6 +141,49 @@ class ClienteServiceTest {
 
         verify(notificacaoService).clienteAdicionado(client, editor);
         verify(notificacaoService, never()).conviteCliente(any(), any());
+    }
+
+    @Test
+    void resendsInviteToPendingClient() {
+        Cliente cliente = clienteDoEditor(user(request.email(), UserRole.CLIENTE, true));
+        when(clienteRepository.findByIdAndEditor(cliente.getId(), editor)).thenReturn(Optional.of(cliente));
+
+        service.reenviarConvite(cliente.getId(), editor);
+
+        verify(notificacaoService).conviteCliente(cliente.getUsuario(), editor);
+    }
+
+    @Test
+    void doesNotResendInviteToActiveClient() {
+        Cliente cliente = clienteDoEditor(user(request.email(), UserRole.CLIENTE, false));
+        when(clienteRepository.findByIdAndEditor(cliente.getId(), editor)).thenReturn(Optional.of(cliente));
+
+        ApiException ex = assertThrows(ApiException.class, () -> service.reenviarConvite(cliente.getId(), editor));
+
+        assertEquals(409, ex.getStatus().value());
+        verifyNoInteractions(notificacaoService);
+    }
+
+    @Test
+    void throttlesInviteResend() {
+        Cliente cliente = clienteDoEditor(user(request.email(), UserRole.CLIENTE, true));
+        when(clienteRepository.findByIdAndEditor(cliente.getId(), editor)).thenReturn(Optional.of(cliente));
+        when(tokenService.emitidoRecentemente(eq(cliente.getUsuario()), eq(TokenTipo.CONVITE), any()))
+                .thenReturn(true);
+
+        ApiException ex = assertThrows(ApiException.class, () -> service.reenviarConvite(cliente.getId(), editor));
+
+        assertEquals(429, ex.getStatus().value());
+        verifyNoInteractions(notificacaoService);
+    }
+
+    private Cliente clienteDoEditor(User usuario) {
+        Cliente cliente = new Cliente();
+        cliente.setId(UUID.randomUUID());
+        cliente.setEditor(editor);
+        cliente.setUsuario(usuario);
+        cliente.setNome(usuario.getNome());
+        return cliente;
     }
 
     private static User user(String email, UserRole role, boolean pending) {

@@ -221,15 +221,57 @@
   }
 }
 
+.convite {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+
 .badge-pendente {
-  align-self: flex-start;
   font-size: 11px;
   font-weight: 500;
   padding: 3px 10px;
   border-radius: 20px;
   background: #fef3c7;
   color: #b45309;
-  margin-top: -4px;
+}
+
+.reenviar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-light);
+  }
+
+  &:disabled {
+    color: #6b7280;
+    cursor: default;
+  }
+}
+
+.erro-convite {
+  margin: -8px 0 0;
+  font-size: 12px;
+  color: #dc2626;
 }
 
 .card-footer {

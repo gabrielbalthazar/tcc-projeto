@@ -19,6 +19,10 @@ export class ClientesService {
     return this.http.post<Cliente>(this.API, payload);
   }
 
+  reenviarConvite(id: string): Observable<void> {
+    return this.http.post<void>(`${this.API}/${id}/reenviar-convite`, {});
+  }
+
   updateCliente(id: string, payload: ClientePayload): Observable<Cliente> {
     return this.http.put<Cliente>(`${this.API}/${id}`, payload);
   }
