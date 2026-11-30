@@ -41,3 +41,4 @@ takehub:
   jwt:
     secret: ${JWT_SECRET:takehub-tcc-dev-secret-troque-em-producao-0123456789}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+    remember-me-days: ${JWT_REMEMBER_ME_DAYS:30}

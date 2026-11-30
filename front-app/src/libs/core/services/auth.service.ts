@@ -30,7 +30,7 @@ export class AuthService {
 
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API}/login`, payload).pipe(
-      tap(res => this.saveToken(res.token))
+      tap(res => this.saveToken(res.token, !!payload.lembrarMe))
     );
   }
 
@@ -59,6 +59,7 @@ export class AuthService {
   logout(): void {
     if (this.isBrowser) {
       localStorage.removeItem(this.TOKEN_KEY);
+      sessionStorage.removeItem(this.TOKEN_KEY);
     }
   }
 
@@ -81,13 +82,8 @@ export class AuthService {
     const token = this.getToken();
     if (!token) return null;
 
-    try {
-      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const tipo = JSON.parse(atob(payload))?.tipo;
-      return typeof tipo === 'string' ? (tipo.toLowerCase() as UserRole) : null;
-    } catch {
-      return null;
-    }
+    const tipo = this.decodePayload(token)?.['tipo'];
+    return typeof tipo === 'string' ? (tipo.toLowerCase() as UserRole) : null;
   }
 
   getHomeRoute(): string {
@@ -95,12 +91,35 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return this.isBrowser ? localStorage.getItem(this.TOKEN_KEY) : null;
+    if (!this.isBrowser) return null;
+
+    const token = sessionStorage.getItem(this.TOKEN_KEY) ?? localStorage.getItem(this.TOKEN_KEY);
+    if (token && this.isExpired(token)) {
+      this.logout();
+      return null;
+    }
+    return token;
   }
 
-  private saveToken(token: string): void {
-    if (this.isBrowser) {
-      localStorage.setItem(this.TOKEN_KEY, token);
+  private saveToken(token: string, lembrarMe = false): void {
+    if (!this.isBrowser) return;
+
+    this.logout();
+    const storage = lembrarMe ? localStorage : sessionStorage;
+    storage.setItem(this.TOKEN_KEY, token);
+  }
+
+  private isExpired(token: string): boolean {
+    const exp = this.decodePayload(token)?.['exp'];
+    return typeof exp !== 'number' || exp * 1000 <= Date.now();
+  }
+
+  private decodePayload(token: string): Record<string, unknown> | null {
+    try {
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(payload));
+    } catch {
+      return null;
     }
   }
 }

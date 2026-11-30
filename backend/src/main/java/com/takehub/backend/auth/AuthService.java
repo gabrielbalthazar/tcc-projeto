@@ -66,7 +66,7 @@ public class AuthService {
             throw new BadCredentialsException("E-mail ou senha invalidos");
         }
 
-        return buildAuthResponse(user);
+        return buildAuthResponse(user, Boolean.TRUE.equals(request.lembrarMe()));
     }
 
     @Transactional
@@ -135,7 +135,11 @@ public class AuthService {
     }
 
     private AuthResponse buildAuthResponse(User user) {
-        String token = jwtService.generateToken(user);
+        return buildAuthResponse(user, false);
+    }
+
+    private AuthResponse buildAuthResponse(User user, boolean lembrarMe) {
+        String token = jwtService.generateToken(user, lembrarMe);
         return new AuthResponse(token, UserResponse.from(user));
     }
 }

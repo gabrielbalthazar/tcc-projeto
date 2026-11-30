@@ -43,7 +43,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        JwtService jwtService = new JwtService("segredo-de-teste-com-pelo-menos-32-bytes-0123456789", 60);
+        JwtService jwtService = new JwtService("segredo-de-teste-com-pelo-menos-32-bytes-0123456789", 60, 30);
         service = new AuthService(userRepository, passwordEncoder, jwtService, tokenService, notificacaoService);
     }
 
