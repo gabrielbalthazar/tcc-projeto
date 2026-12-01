@@ -17,11 +17,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Cliente na carteira de um editor. A conta de acesso (usuario, identificada pelo e-mail)
- * e compartilhada: o mesmo cliente pode estar na carteira de varios editores, e cada um
- * guarda os proprios dados de contato e observacoes sobre ele.
- */
 @Entity
 @Table(
         name = "clientes",

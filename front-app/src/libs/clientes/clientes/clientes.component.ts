@@ -49,9 +49,9 @@ export class ClientesComponent implements OnInit {
     this.clientesFiltrados = !termo
       ? this.clientes
       : this.clientes.filter(cliente =>
-          [cliente.nome, cliente.empresa, cliente.email]
-            .some(campo => campo?.toLowerCase().includes(termo))
-        );
+        [cliente.nome, cliente.empresa, cliente.email]
+          .some(campo => campo?.toLowerCase().includes(termo))
+      );
   }
 
   onBusca(event: Event): void {
@@ -101,7 +101,6 @@ export class ClientesComponent implements OnInit {
       data,
     });
 
-    // O modal só fecha com um cliente quando o back-end confirmou o salvamento.
     dialogRef.afterClosed().subscribe((salvo: Cliente | undefined) => {
       if (salvo) this.carregarClientes();
     });

@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ClienteService {
 
-    /** Projetos encerrados nao contam como "ativos" no card do cliente. */
     private static final List<ProjetoStatus> STATUS_ENCERRADOS =
             List.of(ProjetoStatus.APROVADO, ProjetoStatus.CANCELADO);
 
@@ -48,7 +47,6 @@ public class ClienteService {
         this.tokenService = tokenService;
     }
 
-    /** Cada editor ve apenas os clientes da propria carteira. */
     public List<ClienteResponse> listar(User editor) {
         Map<UUID, Long> projetosAtivos = projetoRepository.countAtivosPorCliente(editor, STATUS_ENCERRADOS).stream()
                 .collect(Collectors.toMap(linha -> (UUID) linha[0], linha -> (Long) linha[1]));
@@ -58,11 +56,6 @@ public class ClienteService {
                 .toList();
     }
 
-    /**
-     * Adiciona o cliente a carteira do editor. Se ja existe uma conta de cliente com o e-mail
-     * (ativa ou cadastrada por outro editor), ela e reaproveitada; senao, cria uma conta sem senha,
-     * que o cliente ativa ao se registrar com o mesmo e-mail (ver AuthService.register).
-     */
     @Transactional
     public ClienteResponse criar(ClienteRequest request, User editor) {
         String email = normalizarEmail(request.email());
@@ -140,10 +133,6 @@ public class ClienteService {
         notificacaoService.conviteCliente(usuario, editor);
     }
 
-    /**
-     * O editor so pode corrigir o e-mail enquanto a conta nao foi ativada e ninguem mais
-     * depende dela; depois disso o e-mail e o login do cliente.
-     */
     private boolean emailEditavel(Cliente cliente) {
         User usuario = cliente.getUsuario();
         return usuario.isCadastroPendente() && clienteRepository.countByUsuario(usuario) == 1;

@@ -44,7 +44,7 @@ export class NovoProjetoModalComponent implements OnInit {
   ngOnInit(): void {
     this.clientesService.getClientes().subscribe(c => {
       this.clientes = c;
-      this.cdr.markForCheck(); // app sem zone.js: avisa que há dados novos para desenhar
+      this.cdr.markForCheck();
     });
   }
 
@@ -83,7 +83,6 @@ export class NovoProjetoModalComponent implements OnInit {
     }
 
     const { status, ...dados } = this.form.value;
-    // Na criação o status é definido pelo back-end; o progresso é sempre calculado por ele.
     this.dialogRef.close(this.projeto ? { ...dados, status, progresso: this.projeto.progresso } : dados);
   }
 }

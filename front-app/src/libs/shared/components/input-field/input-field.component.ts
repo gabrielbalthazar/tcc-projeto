@@ -26,7 +26,6 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit {
   @Input() minLength?: number;
   @Input() pattern?: string;
   @Input() rows = 3;
-  /** Erro externo (ex.: retorno do back-end), exibido quando não há erro de validação. */
   @Input() error = '';
 
   @Input() errorRequired = 'Este campo é obrigatório.';
@@ -38,6 +37,7 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit {
   readonly inputId = `app-input-${proximoId++}`;
   showPassword = false;
   value = '';
+  dateValue: Date | null = null;
   disabled = false;
 
   private onChange: (v: string) => void = () => { };
@@ -78,6 +78,19 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit {
     return this.type;
   }
 
+  onDateChange(date: Date | null): void {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const val = date ? `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` : '';
+    this.value = val;
+    this.dateValue = date;
+    this.onChange(val);
+  }
+
+  private parseDate(val: string): Date | null {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(val);
+    return match ? new Date(+match[1], +match[2] - 1, +match[3]) : null;
+  }
+
   onInput(event: Event): void {
     const val = (event.target as HTMLInputElement).value;
     this.value = val;
@@ -90,6 +103,7 @@ export class InputFieldComponent implements ControlValueAccessor, OnInit {
 
   writeValue(val: string): void {
     this.value = val ?? '';
+    this.dateValue = this.parseDate(this.value);
   }
 
   registerOnChange(fn: any): void {

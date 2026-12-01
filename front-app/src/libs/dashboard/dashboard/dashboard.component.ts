@@ -23,7 +23,7 @@ export class DashboardComponent implements OnInit {
       this.stats = data.stats;
       this.projetos = data.projetos;
       this.prazos = data.prazos;
-      this.cdr.markForCheck(); // app sem zone.js: redesenha quando os dados chegam
+      this.cdr.markForCheck();
     });
   }
 }

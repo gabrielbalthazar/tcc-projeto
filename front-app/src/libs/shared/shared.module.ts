@@ -9,7 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
+import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 import { PrimaryButtonComponent } from './components/primary-button/primary-button.component';
 import { InputFieldComponent } from './components/input-field/input-field.component';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -38,6 +38,9 @@ import { StatCardComponent } from './components/stat-card/stat-card.component';
     MatNativeDateModule,
     MatTooltipModule,
     MatDialogModule,
+  ],
+  providers: [
+    { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },
   ],
   exports: [
     PrimaryButtonComponent,

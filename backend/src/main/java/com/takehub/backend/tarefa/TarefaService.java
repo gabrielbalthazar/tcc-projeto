@@ -22,7 +22,6 @@ public class TarefaService {
         this.projetoService = projetoService;
     }
 
-    /** O editor ve apenas as tarefas dos proprios projetos. */
     public List<TarefaResponse> getTarefas(User editor) {
         return tarefaRepository.findByProjetoEditor(editor).stream()
                 .map(TarefaResponse::from)
@@ -33,7 +32,6 @@ public class TarefaService {
         return TarefaResponse.from(findOrThrow(id, editor));
     }
 
-    /** Sem equipes por enquanto: o responsavel pela tarefa e sempre o editor logado. */
     public TarefaResponse createTarefa(CreateTarefaRequest request, User editor) {
         Tarefa tarefa = new Tarefa();
         tarefa.setTitulo(request.titulo());

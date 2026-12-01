@@ -22,8 +22,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(request).pipe(
     catchError((err: HttpErrorResponse) => {
-      // Token ausente, inválido ou expirado: limpa a sessão e volta para o login.
-      // O login/cadastro também retornam 401 (credenciais erradas), então eles ficam de fora.
       const isAuthRoute = req.url.includes('/auth/login') || req.url.includes('/auth/register');
       if (err.status === 401 && !isAuthRoute) {
         authService.logout();

@@ -44,7 +44,7 @@ export class NovaTarefaModalComponent implements OnInit {
   ngOnInit(): void {
     this.projetosService.getProjetos().subscribe(p => {
       this.projetos = p;
-      this.cdr.markForCheck(); // app sem zone.js: avisa que há dados novos para desenhar
+      this.cdr.markForCheck();
     });
   }
 

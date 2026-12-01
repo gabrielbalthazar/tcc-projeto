@@ -32,7 +32,6 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    /** Nulo enquanto o cliente, cadastrado por um editor, ainda nao ativou a conta. */
     @Column(name = "senha_hash")
     private String senhaHash;
 

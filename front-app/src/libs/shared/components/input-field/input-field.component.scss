@@ -1,6 +1,5 @@
 :host {
   display: block;
-  // Não herda alinhamento do container (ex.: cards de login centralizados).
   text-align: left;
 }
 
@@ -53,8 +52,7 @@
   input {
     height: 38px;
 
-    &[type='date']::-webkit-calendar-picker-indicator {
-      opacity: 0.6;
+    &.date-input {
       cursor: pointer;
     }
   }

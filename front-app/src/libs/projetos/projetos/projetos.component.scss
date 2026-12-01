@@ -108,11 +108,12 @@
 
 .projetos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 20px;
 
   @media (max-width: 480px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
@@ -133,5 +134,29 @@
 
   p {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .novo-projeto-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .filters-row {
+    gap: 10px;
+  }
+
+  .search-box {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .status-select {
+    width: 100%;
   }
 }

@@ -17,8 +17,33 @@
       [rows]="rows"
     ></textarea>
 
+    <ng-container *ngIf="type === 'date'">
+      <input
+        class="date-input"
+        [id]="inputId"
+        [matDatepicker]="picker"
+        [placeholder]="placeholder || 'dd/mm/aaaa'"
+        [disabled]="disabled"
+        [attr.aria-invalid]="hasError"
+        [value]="dateValue"
+        readonly
+        (click)="picker.open()"
+        (dateChange)="onDateChange($event.value)"
+      />
+      <button
+        class="suffix-btn"
+        type="button"
+        aria-label="Abrir calendário"
+        [disabled]="disabled"
+        (click)="picker.open()"
+      >
+        <mat-icon>calendar_month</mat-icon>
+      </button>
+      <mat-datepicker #picker panelClass="app-datepicker" (closed)="onBlur()"></mat-datepicker>
+    </ng-container>
+
     <input
-      *ngIf="type !== 'textarea'"
+      *ngIf="type !== 'textarea' && type !== 'date'"
       [id]="inputId"
       [type]="resolvedType"
       [placeholder]="placeholder"

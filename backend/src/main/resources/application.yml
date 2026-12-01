@@ -7,7 +7,6 @@ spring:
   application:
     name: backend
   config:
-    # Le backend/.env (fora do git) rodando a partir de backend/ ou da raiz do repositorio.
     import:
       - optional:file:.env[.properties]
       - optional:file:backend/.env[.properties]

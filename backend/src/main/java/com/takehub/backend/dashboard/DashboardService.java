@@ -25,7 +25,6 @@ public class DashboardService {
         this.tarefaRepository = tarefaRepository;
     }
 
-    /** O dashboard considera apenas os projetos e tarefas do editor logado. */
     public DashboardResponse getData(User editor) {
         return new DashboardResponse(getStats(editor), getProjetos(editor), getPrazos(editor));
     }

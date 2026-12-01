@@ -156,6 +156,8 @@
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 
   mat-icon {
     font-size: 16px;
@@ -177,14 +179,32 @@
   font-size: 14px;
   font-weight: 500;
   color: #111827;
-  word-break: break-all;
+  flex-wrap: wrap;
 
-  mat-icon {
+  > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > mat-icon {
     color: var(--color-primary);
     font-size: 18px;
     width: 18px;
     height: 18px;
     flex-shrink: 0;
+  }
+
+  @media (max-width: 480px) {
+    .download-btn {
+      width: 100%;
+      justify-content: center;
+      margin-left: 0;
+      padding: 10px 12px;
+      color: var(--color-primary);
+      border-color: var(--color-primary-light);
+      background: #faf8ff;
+    }
   }
 }
 

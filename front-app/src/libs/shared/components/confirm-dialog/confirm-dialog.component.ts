@@ -7,7 +7,6 @@ export interface ConfirmDialogData {
   confirmar?: string;
 }
 
-/** Fecha com `true` apenas quando o usuário confirma. */
 @Component({
   selector: 'app-confirm-dialog',
   standalone: false,

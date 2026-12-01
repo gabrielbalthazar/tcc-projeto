@@ -117,10 +117,6 @@ public class AuthService {
         return UserResponse.from(user);
     }
 
-    /**
-     * Cliente cadastrado por um editor (ainda sem senha) assume a conta ao se registrar
-     * com o mesmo e-mail, herdando os projetos ja vinculados a ele.
-     */
     private User ativarClientePendente(User existente, RegisterRequest request) {
         if (!existente.isCadastroPendente() || request.tipo() != UserRole.CLIENTE) {
             throw new ApiException(HttpStatus.CONFLICT, "E-mail ja cadastrado");
